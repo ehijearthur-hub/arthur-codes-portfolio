@@ -50,11 +50,11 @@ export default function BuildScene() {
       const isLowSpec =
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         (navigator.deviceMemory && navigator.deviceMemory <= 4)
-      const isWeakPhone = isPhone && (isLowSpec || window.innerWidth <= 480)
-      const maxDpr = isWeakPhone ? 1 : isPhone ? 1.25 : 1.7
+      const isWeakPhone = isPhone && isLowSpec
+      const maxDpr = isWeakPhone ? 1.25 : isPhone ? 2 : 1.7
       const shadowSize = isWeakPhone ? 512 : 1024
 
-      R = new T.WebGLRenderer({ canvas, antialias: !isWeakPhone })
+      R = new T.WebGLRenderer({ canvas, antialias: true })
       R.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
       R.shadowMap.enabled = true
       R.shadowMap.type = T.PCFSoftShadowMap
@@ -210,41 +210,118 @@ export default function BuildScene() {
         part(1.4, 1.4, 1.4, '#7b35cf', x, 1.9, 2.8)
       })
 
-      // neighbours: each has its own outline so it reads at a glance
+      // neighbours and finishing details
       const lights = []
-      const lit3 = { emissive: '#ffd98a', emissiveIntensity: 0 }
-      const pane = (w, h, x, y, z) => lights.push(part(w, h, 0.1, '#2a1250', x, y, z, lit3))
-      function roof(r, h, seg, col, x, y, z, sx, sz) {
-        const g = new T.CylinderGeometry(0, r, h, seg, 1, false, Math.PI / 4)
+      const lit3 = { emissive: '#ffd98a', emissiveIntensity: 0, roughness: 0.2, metalness: 0.4 }
+      const trim = '#f4edff'
+      const dark = '#2a1250'
+
+      // a window with a frame, centre bar and sill
+      function pane(w, h, x, y, z) {
+        part(w + 0.18, h + 0.18, 0.1, trim, x, y, z)
+        lights.push(part(w, h, 0.1, dark, x, y, z + 0.04, lit3))
+        part(0.08, h, 0.04, trim, x, y, z + 0.11)
+        part(w + 0.34, 0.12, 0.28, trim, x, y - h / 2 - 0.14, z + 0.08)
+      }
+      // a framed double door
+      function door(w, h, x, y, z) {
+        part(w + 0.3, h + 0.15, 0.12, trim, x, y + 0.07, z)
+        lights.push(part(w, h, 0.1, dark, x, y, z + 0.05, lit3))
+        part(0.08, h, 0.04, trim, x, y, z + 0.12)
+        ;[-0.18, 0.18].forEach((o) => part(0.08, 0.4, 0.08, '#ff7a66', x + o, y, z + 0.15))
+      }
+      function shape(g, col, x, y, z) {
         geometries.push(g)
         const m = new T.Mesh(g, mat(col))
-        m.scale.set(sx, 1, sz)
         m.position.set(x, y, z)
-        m.castShadow = true
+        m.castShadow = m.receiveShadow = true
         S.add(m)
         parts.push({ m, x, y, z, n: parts.length })
+        return m
+      }
+      const column = (r, h, x, y, z) => shape(new T.CylinderGeometry(r * 0.85, r, h, 14), trim, x, y, z)
+      function pyramid(h, col, x, y, z, sx, sz) {
+        const g = new T.CylinderGeometry(0, 1, h, 4, 1, false, Math.PI / 4)
+        g.scale(sx, 1, sz)
+        shape(g, col, x, y, z)
       }
 
-      // office tower, behind the shop
+      // shop details: cornice, pillars, window bars, step
+      part(10.3, 0.22, 5.3, '#cdb8f3', 0, 6.32, -0.5)
+      part(10, 0.3, 5, '#6a3aa8', 0, 7.05, -0.5)
+      ;[-4.82, 4.82].forEach((x) => part(0.36, 5.8, 0.2, trim, x, 3.3, 2.05))
+      ;[-3.4, -0.2].forEach((x) => part(0.09, 2.8, 0.06, trim, x, 2.4, 2.33))
+      part(5.7, 0.18, 0.55, trim, -1.8, 0.75, 2.2)
+      part(0.1, 3.6, 0.06, trim, 3, 2.2, 2.33)
+      part(0.1, 0.5, 0.12, '#ff7a66', 2.7, 1.9, 2.38)
+      part(2.9, 0.16, 0.9, '#cdb8f3', 3, 0.48, 2.5)
+
+      const officeAt = parts.length
+      // office tower: floor bands, fins, rooftop
       part(6, 12, 4, '#4a2a80', 0, 6, -8)
-      for (let f = 0; f < 3; f++) [-1.8, 0, 1.8].forEach((x) => pane(1.2, 0.8, x, 7.9 + f * 1.3, -5.95))
-      part(6.4, 0.4, 4.4, '#f4edff', 0, 12.2, -8)
+      for (let f = 0; f < 3; f++) {
+        ;[-2.25, -0.75, 0.75, 2.25].forEach((x) => pane(1.05, 0.9, x, 7.9 + f * 1.35, -5.98))
+      }
+      ;[7.22, 8.57, 9.92, 11.3].forEach((y) => part(6.2, 0.14, 4.2, '#8250c8', 0, y, -8))
+      ;[-3, -1.5, 0, 1.5, 3].forEach((x) => part(0.12, 4.9, 0.3, '#cdb8f3', x, 9.25, -5.92))
+      part(6.5, 0.3, 4.5, trim, 0, 12.15, -8)
+      part(5, 0.3, 3, '#6a3aa8', 0, 12.45, -8)
+      column(0.07, 2.2, 2.3, 13.7, -8)
       sign('YOUR COMPANY', 5.6, 1, 0, 13, -6, '#f8f4ff')
 
-      // school: low, wide, pitched roof
-      part(5.6, 3.2, 3.6, '#d9ccf5', -9.4, 1.6, 0)
-      roof(1, 1.8, 4, '#ff7a66', -9.4, 4.1, 0, 4.3, 2.9)
-      ;[-11.3, -10, -8.8, -7.5].forEach((x) => pane(0.8, 1, x, 1.7, 1.85))
-      sign('SCHOOL', 3.4, 0.7, -9.4, 2.8, 2, '#f8f4ff')
+      const schoolAt = parts.length
+      // school: plinth, door, clock tower, flag
+      part(6, 0.3, 4, '#cdb8f3', -9.4, 0.15, 0)
+      part(5.6, 3, 3.6, '#d9ccf5', -9.4, 1.8, 0)
+      part(5.9, 0.2, 3.9, trim, -9.4, 3.35, 0)
+      pyramid(1.7, '#ff7a66', -9.4, 4.3, 0, 4.3, 2.9)
+      ;[-2.3, -1.3, 1.3, 2.3].forEach((o) => pane(0.6, 1.1, -9.4 + o, 1.6, 1.83))
+      door(1.1, 1.9, -9.4, 1.25, 1.83)
+      part(1.9, 0.16, 0.8, trim, -9.4, 0.36, 2.2)
+      part(1.6, 2.6, 1.4, '#d9ccf5', -9.4, 4.7, 1.25)
+      part(1.8, 0.16, 1.6, trim, -9.4, 6.05, 1.25)
+      shape(new T.CylinderGeometry(0.46, 0.46, 0.1, 24), trim, -9.4, 5.1, 2).rotation.x = Math.PI / 2
+      part(0.08, 0.34, 0.04, dark, -9.4, 5.24, 2.08)
+      part(0.26, 0.08, 0.04, dark, -9.3, 5.1, 2.08)
+      pyramid(1.1, '#ff7a66', -9.4, 6.68, 1.25, 1.35, 1.2)
+      column(0.05, 1.3, -9.4, 7.85, 1.25)
+      part(0.7, 0.4, 0.05, '#ff7a66', -9.02, 8.25, 1.25)
+      sign('SCHOOL', 3.2, 0.6, -9.4, 2.82, 2, '#f8f4ff')
 
-      // organisation: columns and a pediment
-      part(5.6, 0.4, 4, '#f4edff', 9.4, 0.2, 0)
-      part(5, 3.4, 2.8, '#7b35cf', 9.4, 2.1, -0.4)
-      ;[7.3, 8.7, 10.1, 11.5].forEach((x) => part(0.4, 3.4, 0.4, '#f4edff', x, 2.1, 1.5))
-      ;[8, 9.4, 10.8].forEach((x) => pane(0.7, 1.6, x, 1.7, 1.05))
-      part(5.6, 0.8, 4, '#f4edff', 9.4, 4.2, 0)
-      roof(1, 1.2, 4, '#f4edff', 9.4, 5.2, 0, 3.9, 2.8)
-      sign('YOUR NGO', 3.6, 0.65, 9.4, 4.2, 2.15, '#f8f4ff')
+      const ngoAt = parts.length
+      // organisation: steps, round columns, pediment
+      part(6.2, 0.2, 4.8, '#cdb8f3', 9.4, 0.1, 0)
+      part(5.8, 0.2, 4.3, trim, 9.4, 0.3, 0)
+      part(5, 3.2, 2.8, '#7b35cf', 9.4, 2, -0.4)
+      ;[7.3, 8.6, 10.2, 11.5].forEach((x) => {
+        part(0.6, 0.18, 0.6, trim, x, 0.49, 1.5)
+        column(0.22, 2.85, x, 2, 1.5)
+        part(0.6, 0.18, 0.6, trim, x, 3.51, 1.5)
+      })
+      ;[-1.45, 1.45].forEach((o) => pane(0.55, 1.5, 9.4 + o, 1.9, 1.05))
+      door(1, 2.1, 9.4, 1.45, 1.05)
+      part(5.6, 0.8, 4, trim, 9.4, 4, 0)
+      part(6.1, 0.18, 4.4, '#cdb8f3', 9.4, 4.49, 0)
+      const tri = new T.Shape()
+      tri.moveTo(-3, 0)
+      tri.lineTo(3, 0)
+      tri.lineTo(0, 1.4)
+      const ped = new T.ExtrudeGeometry(tri, { depth: 4, bevelEnabled: false })
+      ped.translate(0, 0, -2)
+      shape(ped, trim, 9.4, 4.58, 0)
+      shape(new T.CylinderGeometry(0.34, 0.34, 0.1, 24), '#ff7a66', 9.4, 5.1, 2.04).rotation.x = Math.PI / 2
+      sign('YOUR NGO', 3.6, 0.6, 9.4, 4, 2.15, '#f8f4ff')
+
+      // phone camera stops: [scroll, x, y, z, distance]
+      const mid = (from, to) => 0.19 + ((from + to) / 2 / parts.length) * 0.58
+      const stops = [
+        [0, 0, 3, 0, 55],
+        [mid(0, officeAt), 0, 3.5, 0, 33],
+        [mid(officeAt, schoolAt), 0, 9, -6, 34],
+        [mid(schoolAt, ngoAt), -9.4, 4.2, 0, 27],
+        [mid(ngoAt, parts.length), 9.4, 3, 0, 27],
+        [1, 0, 5, -2, 68],
+      ]
 
       const lamp = new T.PointLight('#ffc56b', 0, 22)
       lamp.position.set(0, 3, 6)
@@ -311,14 +388,28 @@ export default function BuildScene() {
         open.visible = lit > 0.3
 
         const e = cur * cur * (3 - 2 * cur)
-        const a = -0.8 + e * 0.88
-        const k = cam.aspect < 1 ? Math.min(2.05, Math.max(1.5, 0.85 / cam.aspect)) : 1
-        const end = cam.aspect < 1 ? 39 : 25
-        const d = (50 - (50 - end) * e) * k
-        cam.position.set(Math.sin(a) * d, 28 - 22 * e, Math.cos(a) * d)
-        cam.lookAt(0, 2 + 1.2 * e, 0)
-        S.fog.near = 45 * k
-        S.fog.far = 100 * k
+        if (cam.aspect < 1) {
+          // phones: visit each building as it goes up, then pull back
+          let i = 1
+          while (i < stops.length - 1 && cur > stops[i][0]) i++
+          const from = stops[i - 1]
+          const to = stops[i]
+          const t = cl((cur - from[0]) / (to[0] - from[0]))
+          const m = t * t * (3 - 2 * t)
+          const [x, y, z, d] = [1, 2, 3, 4].map((j) => from[j] + (to[j] - from[j]) * m)
+          const a = -0.5 * (1 - e)
+          cam.position.set(x + Math.sin(a) * d, y + 6 + 16 * (1 - e), z + Math.cos(a) * d)
+          cam.lookAt(x, y, z)
+          S.fog.near = d + 15
+          S.fog.far = d + 70
+        } else {
+          const a = -0.8 + e * 0.88
+          const d = 50 - 25 * e
+          cam.position.set(Math.sin(a) * d, 28 - 22 * e, Math.cos(a) * d)
+          cam.lookAt(0, 2 + 1.2 * e, 0)
+          S.fog.near = 45
+          S.fog.far = 100
+        }
 
         cap.style.opacity = cl((cur - 0.85) * 7)
         R.render(S, cam)
