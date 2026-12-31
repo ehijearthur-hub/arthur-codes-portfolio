@@ -1,15 +1,21 @@
 export default function Nav() {
   return (
     <nav>
-      <b>Arthur Codes</b>
-      <div>
+      <a className="brand" href="#">
+        <img
+          className="brand-logo"
+          src="/arthur-codes-logo.svg"
+          alt=""
+          width="36"
+          height="36"
+        />
+        <b>Arthur Codes</b>
+      </a>
+      <div className="nav-links">
         <a href="#build">What we build</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </div>
-      <a className="dot" href="#about" aria-label="About Arthur">
-        AC
-      </a>
     </nav>
   )
 }
