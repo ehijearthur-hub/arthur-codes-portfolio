@@ -100,7 +100,7 @@ export default function BuildScene() {
         return b
       }
 
-      box(140, 1, 140, mat('#1c0b36', { roughness: 0.3, metalness: 0.6 }), 0, -0.5, 0)
+      box(140, 1, 140, mat('#1c0b36', { roughness: 0.8, metalness: 0.3 }), 0, -0.5, 0)
 
       function tex(w, h, fn) {
         const k = document.createElement('canvas')
@@ -129,7 +129,7 @@ export default function BuildScene() {
       for (let z = -35; z <= 7; z += 7) {
         for (let x = -28; x <= 28; x += 7) {
           n++
-          if (z > -6 && Math.abs(x) < 13) continue
+          if (z > -15 && Math.abs(x) < 17) continue
           const h = 4 + rnd(n) * 13
           const w = 3 + rnd(n + 1) * 2
           const g = new T.BoxGeometry(w, h, w)
@@ -210,6 +210,42 @@ export default function BuildScene() {
         part(1.4, 1.4, 1.4, '#7b35cf', x, 1.9, 2.8)
       })
 
+      // neighbours: each has its own outline so it reads at a glance
+      const lights = []
+      const lit3 = { emissive: '#ffd98a', emissiveIntensity: 0 }
+      const pane = (w, h, x, y, z) => lights.push(part(w, h, 0.1, '#2a1250', x, y, z, lit3))
+      function roof(r, h, seg, col, x, y, z, sx, sz) {
+        const g = new T.CylinderGeometry(0, r, h, seg, 1, false, Math.PI / 4)
+        geometries.push(g)
+        const m = new T.Mesh(g, mat(col))
+        m.scale.set(sx, 1, sz)
+        m.position.set(x, y, z)
+        m.castShadow = true
+        S.add(m)
+        parts.push({ m, x, y, z, n: parts.length })
+      }
+
+      // office tower, behind the shop
+      part(6, 12, 4, '#4a2a80', 0, 6, -8)
+      for (let f = 0; f < 3; f++) [-1.8, 0, 1.8].forEach((x) => pane(1.2, 0.8, x, 7.9 + f * 1.3, -5.95))
+      part(6.4, 0.4, 4.4, '#f4edff', 0, 12.2, -8)
+      sign('YOUR COMPANY', 5.6, 1, 0, 13, -6, '#f8f4ff')
+
+      // school: low, wide, pitched roof
+      part(5.6, 3.2, 3.6, '#d9ccf5', -9.4, 1.6, 0)
+      roof(1, 1.8, 4, '#ff7a66', -9.4, 4.1, 0, 4.3, 2.9)
+      ;[-11.3, -10, -8.8, -7.5].forEach((x) => pane(0.8, 1, x, 1.7, 1.85))
+      sign('SCHOOL', 3.4, 0.7, -9.4, 2.8, 2, '#f8f4ff')
+
+      // organisation: columns and a pediment
+      part(5.6, 0.4, 4, '#f4edff', 9.4, 0.2, 0)
+      part(5, 3.4, 2.8, '#7b35cf', 9.4, 2.1, -0.4)
+      ;[7.3, 8.7, 10.1, 11.5].forEach((x) => part(0.4, 3.4, 0.4, '#f4edff', x, 2.1, 1.5))
+      ;[8, 9.4, 10.8].forEach((x) => pane(0.7, 1.6, x, 1.7, 1.05))
+      part(5.6, 0.8, 4, '#f4edff', 9.4, 4.2, 0)
+      roof(1, 1.2, 4, '#f4edff', 9.4, 5.2, 0, 3.9, 2.8)
+      sign('YOUR NGO', 3.6, 0.65, 9.4, 4.2, 2.15, '#f8f4ff')
+
       const lamp = new T.PointLight('#ffc56b', 0, 22)
       lamp.position.set(0, 3, 6)
       S.add(lamp)
@@ -271,12 +307,14 @@ export default function BuildScene() {
         const lit = cl((cur - 0.8) * 7)
         w1.material.emissiveIntensity = w2.material.emissiveIntensity = lit * 0.85
         lamp.intensity = lit * 1.6
+        lights.forEach((m) => (m.material.emissiveIntensity = lit * 0.8))
         open.visible = lit > 0.3
 
         const e = cur * cur * (3 - 2 * cur)
-        const a = -1 + e * 1.18
+        const a = -0.8 + e * 0.88
         const k = cam.aspect < 1 ? Math.min(2.05, Math.max(1.5, 0.85 / cam.aspect)) : 1
-        const d = (50 - 30 * e) * k
+        const end = cam.aspect < 1 ? 39 : 25
+        const d = (50 - (50 - end) * e) * k
         cam.position.set(Math.sin(a) * d, 28 - 22 * e, Math.cos(a) * d)
         cam.lookAt(0, 2 + 1.2 * e, 0)
         S.fog.near = 45 * k
@@ -314,10 +352,10 @@ export default function BuildScene() {
           id="gl"
           ref={canvasRef}
           role="img"
-          aria-label="A city rises around a shop that is built and then opens as you scroll"
+          aria-label="A shop, office tower, school and organisation building are built as you scroll"
         />
         <div className="cap" ref={capRef}>
-          Your doors are open.
+          We can build yours.
         </div>
       </div>
     </section>
