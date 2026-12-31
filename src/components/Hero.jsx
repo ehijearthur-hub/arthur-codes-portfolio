@@ -3,7 +3,7 @@ export default function Hero() {
     <header>
       <h1>What can we build for you?</h1>
       <p>
-        Websites and web apps made around your business. Scroll down and watch us build it
+        Websites, web apps and mobile apps made around your business. Scroll down and watch us build it
         together.
       </p>
       <div className="btns">

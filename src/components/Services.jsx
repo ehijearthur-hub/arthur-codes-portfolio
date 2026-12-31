@@ -2,6 +2,9 @@ const PROJECTS = [
   {
     domain: 'yourgame.com',
     name: 'Faculty Clash',
+    tag: 'Our project · Browser games',
+    includes: ['Game rooms', 'Invite friends', 'Leaderboard'],
+    tech: ['React', 'Supabase', 'Vercel'],
     title: 'A gaming website',
     description: 'Let your players create rooms, invite friends and compete in the browser.',
     note: 'Our example: Faculty Clash.',
@@ -12,6 +15,9 @@ const PROJECTS = [
   {
     domain: 'yoursalon.com',
     name: 'Chula Essence',
+    tag: 'Team project in progress · Hair business',
+    includes: ['Wig shop', 'Service booking', 'Testimonials'],
+    tech: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
     title: 'A hair business website',
     description: 'Show your wigs and services, and let customers book online.',
     note: 'We’re building one like this now: Chula Essence.',
@@ -22,6 +28,9 @@ const PROJECTS = [
   {
     domain: 'youragency.com',
     name: 'Arthur Airways',
+    tag: 'Sample design · Travel',
+    includes: ['Flight search', 'Destinations', 'My trips'],
+    tech: ['React', 'Tailwind CSS', 'React Router'],
     title: 'A travel booking website',
     description: 'Let travellers search flights, explore destinations and manage bookings.',
     note: 'Our sample design: Arthur Airways.',
@@ -35,58 +44,63 @@ export default function Services() {
   return (
     <section id="build">
       <h2>We can build this for you</h2>
-      {PROJECTS.map((project) => {
-        const image = (
-          <img
-            className="shot"
-            src={project.image}
-            alt={project.alt}
-            loading="lazy"
-          />
-        )
-
-        return (
-          <article className="win" key={project.name}>
-            <div className="bar">
+      {PROJECTS.map((project, index) => (
+        <article className="card" key={project.name}>
+          <a
+            className="frame"
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`View ${project.name} (opens in a new tab)`}
+          >
+            <span className="bar">
               <i></i>
               <i></i>
               <i></i>
               <span>{project.domain}</span>
-            </div>
-            {project.url ? (
-              <a
-                className="shot-link"
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View ${project.name} website (opens in a new tab)`}
-              >
-                {image}
+            </span>
+            <img className="shot" src={project.image} alt={project.alt} loading="lazy" />
+          </a>
+          <div className="info">
+            <span className="num">{String(index + 1).padStart(2, '0')}</span>
+            <span className="tag">{project.tag}</span>
+            <h3>{project.title}</h3>
+            <p>{project.description}</p>
+            {[
+              ['What you get', project.includes],
+              ['Built with', project.tech],
+            ].map(([label, items]) => (
+              <div key={label}>
+                <h4>{label}</h4>
+                <ul className="chips">
+                  {items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div className="btns">
+              <a className="btn" href={project.url} target="_blank" rel="noopener noreferrer">
+                View live ↗
               </a>
-            ) : (
-              <div className="shot-wrap">{image}</div>
-            )}
-            <div className="body">
-              <h3>{project.title}</h3>
-              <p>{project.description}</p>
-              {project.note && <div className="tech">{project.note}</div>}
-              {project.url && (
-                <div className="btns">
-                  <a
-                    className="btn"
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View website
-                  </a>
-                </div>
-              )}
+              <a className="btn main" href="#contact">
+                I want this
+              </a>
             </div>
-          </article>
-        )
-      })}
+          </div>
+        </article>
+      ))}
+      <h3>More ways we can help</h3>
       <ul className="build">
+        <li>
+          Mobile apps<span>Put your business on your customers’ phones</span>
+        </li>
+        <li>
+          Website tutoring<span>Learn how to build and manage websites</span>
+        </li>
+        <li>
+          Website counselling<span>Get advice on what your website really needs</span>
+        </li>
         <li>
           Business websites<span>Show who you are and how to reach you</span>
         </li>
