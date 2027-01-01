@@ -50,11 +50,11 @@ export default function BuildScene() {
       const isLowSpec =
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         (navigator.deviceMemory && navigator.deviceMemory <= 4)
-      const isWeakPhone = isPhone && isLowSpec
-      const maxDpr = isWeakPhone ? 1.25 : isPhone ? 2 : 1.7
+      const isWeakPhone = isPhone && (isLowSpec || window.innerWidth <= 480)
+      const maxDpr = isWeakPhone ? 1 : isPhone ? 1.25 : 1.7
       const shadowSize = isWeakPhone ? 512 : 1024
 
-      R = new T.WebGLRenderer({ canvas, antialias: true })
+      R = new T.WebGLRenderer({ canvas, antialias: !isWeakPhone })
       R.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr))
       R.shadowMap.enabled = true
       R.shadowMap.type = T.PCFSoftShadowMap
@@ -100,7 +100,7 @@ export default function BuildScene() {
         return b
       }
 
-      box(140, 1, 140, mat('#1c0b36', { roughness: 0.8, metalness: 0.3 }), 0, -0.5, 0)
+      box(140, 1, 140, mat('#1c0b36', { roughness: 0.3, metalness: 0.6 }), 0, -0.5, 0)
 
       function tex(w, h, fn) {
         const k = document.createElement('canvas')
@@ -129,7 +129,7 @@ export default function BuildScene() {
       for (let z = -35; z <= 7; z += 7) {
         for (let x = -28; x <= 28; x += 7) {
           n++
-          if (z > -15 && Math.abs(x) < 17) continue
+          if (z > -10 && Math.abs(x) < 26) continue
           const h = 4 + rnd(n) * 13
           const w = 3 + rnd(n + 1) * 2
           const g = new T.BoxGeometry(w, h, w)
@@ -153,9 +153,10 @@ export default function BuildScene() {
       }
 
       const parts = []
+      let group = 0
       function part(w, h, d, col, x, y, z, o) {
         const m = box(w, h, d, mat(col, o), x, y, z)
-        parts.push({ m, x, y, z, n: parts.length })
+        parts.push({ m, x, y, z, group, n: parts.filter((p) => p.group === group).length })
         return m
       }
 
@@ -210,118 +211,41 @@ export default function BuildScene() {
         part(1.4, 1.4, 1.4, '#7b35cf', x, 1.9, 2.8)
       })
 
-      // neighbours and finishing details
-      const lights = []
-      const lit3 = { emissive: '#ffd98a', emissiveIntensity: 0, roughness: 0.2, metalness: 0.4 }
-      const trim = '#f4edff'
-      const dark = '#2a1250'
-
-      // a window with a frame, centre bar and sill
-      function pane(w, h, x, y, z) {
-        part(w + 0.18, h + 0.18, 0.1, trim, x, y, z)
-        lights.push(part(w, h, 0.1, dark, x, y, z + 0.04, lit3))
-        part(0.08, h, 0.04, trim, x, y, z + 0.11)
-        part(w + 0.34, 0.12, 0.28, trim, x, y - h / 2 - 0.14, z + 0.08)
-      }
-      // a framed double door
-      function door(w, h, x, y, z) {
-        part(w + 0.3, h + 0.15, 0.12, trim, x, y + 0.07, z)
-        lights.push(part(w, h, 0.1, dark, x, y, z + 0.05, lit3))
-        part(0.08, h, 0.04, trim, x, y, z + 0.12)
-        ;[-0.18, 0.18].forEach((o) => part(0.08, 0.4, 0.08, '#ff7a66', x + o, y, z + 0.15))
-      }
-      function shape(g, col, x, y, z) {
-        geometries.push(g)
-        const m = new T.Mesh(g, mat(col))
-        m.position.set(x, y, z)
-        m.castShadow = m.receiveShadow = true
-        S.add(m)
-        parts.push({ m, x, y, z, n: parts.length })
-        return m
-      }
-      const column = (r, h, x, y, z) => shape(new T.CylinderGeometry(r * 0.85, r, h, 14), trim, x, y, z)
-      function pyramid(h, col, x, y, z, sx, sz) {
-        const g = new T.CylinderGeometry(0, 1, h, 4, 1, false, Math.PI / 4)
-        g.scale(sx, 1, sz)
-        shape(g, col, x, y, z)
-      }
-
-      // shop details: cornice, pillars, window bars, step
-      part(10.3, 0.22, 5.3, '#cdb8f3', 0, 6.32, -0.5)
-      part(10, 0.3, 5, '#6a3aa8', 0, 7.05, -0.5)
-      ;[-4.82, 4.82].forEach((x) => part(0.36, 5.8, 0.2, trim, x, 3.3, 2.05))
-      ;[-3.4, -0.2].forEach((x) => part(0.09, 2.8, 0.06, trim, x, 2.4, 2.33))
-      part(5.7, 0.18, 0.55, trim, -1.8, 0.75, 2.2)
-      part(0.1, 3.6, 0.06, trim, 3, 2.2, 2.33)
-      part(0.1, 0.5, 0.12, '#ff7a66', 2.7, 1.9, 2.38)
-      part(2.9, 0.16, 0.9, '#cdb8f3', 3, 0.48, 2.5)
-
-      const officeAt = parts.length
-      // office tower: floor bands, fins, rooftop
-      part(6, 12, 4, '#4a2a80', 0, 6, -8)
-      for (let f = 0; f < 3; f++) {
-        ;[-2.25, -0.75, 0.75, 2.25].forEach((x) => pane(1.05, 0.9, x, 7.9 + f * 1.35, -5.98))
-      }
-      ;[7.22, 8.57, 9.92, 11.3].forEach((y) => part(6.2, 0.14, 4.2, '#8250c8', 0, y, -8))
-      ;[-3, -1.5, 0, 1.5, 3].forEach((x) => part(0.12, 4.9, 0.3, '#cdb8f3', x, 9.25, -5.92))
-      part(6.5, 0.3, 4.5, trim, 0, 12.15, -8)
-      part(5, 0.3, 3, '#6a3aa8', 0, 12.45, -8)
-      column(0.07, 2.2, 2.3, 13.7, -8)
-      sign('YOUR COMPANY', 5.6, 1, 0, 13, -6, '#f8f4ff')
-
-      const schoolAt = parts.length
-      // school: plinth, door, clock tower, flag
-      part(6, 0.3, 4, '#cdb8f3', -9.4, 0.15, 0)
-      part(5.6, 3, 3.6, '#d9ccf5', -9.4, 1.8, 0)
-      part(5.9, 0.2, 3.9, trim, -9.4, 3.35, 0)
-      pyramid(1.7, '#ff7a66', -9.4, 4.3, 0, 4.3, 2.9)
-      ;[-2.3, -1.3, 1.3, 2.3].forEach((o) => pane(0.6, 1.1, -9.4 + o, 1.6, 1.83))
-      door(1.1, 1.9, -9.4, 1.25, 1.83)
-      part(1.9, 0.16, 0.8, trim, -9.4, 0.36, 2.2)
-      part(1.6, 2.6, 1.4, '#d9ccf5', -9.4, 4.7, 1.25)
-      part(1.8, 0.16, 1.6, trim, -9.4, 6.05, 1.25)
-      shape(new T.CylinderGeometry(0.46, 0.46, 0.1, 24), trim, -9.4, 5.1, 2).rotation.x = Math.PI / 2
-      part(0.08, 0.34, 0.04, dark, -9.4, 5.24, 2.08)
-      part(0.26, 0.08, 0.04, dark, -9.3, 5.1, 2.08)
-      pyramid(1.1, '#ff7a66', -9.4, 6.68, 1.25, 1.35, 1.2)
-      column(0.05, 1.3, -9.4, 7.85, 1.25)
-      part(0.7, 0.4, 0.05, '#ff7a66', -9.02, 8.25, 1.25)
-      sign('SCHOOL', 3.2, 0.6, -9.4, 2.82, 2, '#f8f4ff')
-
-      const ngoAt = parts.length
-      // organisation: steps, round columns, pediment
-      part(6.2, 0.2, 4.8, '#cdb8f3', 9.4, 0.1, 0)
-      part(5.8, 0.2, 4.3, trim, 9.4, 0.3, 0)
-      part(5, 3.2, 2.8, '#7b35cf', 9.4, 2, -0.4)
-      ;[7.3, 8.6, 10.2, 11.5].forEach((x) => {
-        part(0.6, 0.18, 0.6, trim, x, 0.49, 1.5)
-        column(0.22, 2.85, x, 2, 1.5)
-        part(0.6, 0.18, 0.6, trim, x, 3.51, 1.5)
+      // A company headquarters
+      group = 1
+      part(10, 0.4, 8, '#4d3080', -17, 0.2, 0)
+      const offices = []
+      ;[
+        [7, 5, 2.9],
+        [6, 5, 8.1],
+        [5, 4, 12.8],
+      ].forEach(([w, h, y]) => {
+        const floor = part(w, h, 5, '#3b5bb5', -17, y, -0.5, { roughness: 0.2, metalness: 0.6 })
+        floor.material.emissive.set('#ffffff')
+        floor.material.emissiveMap = win
+        floor.material.emissiveIntensity = 0
+        offices.push(floor.material)
+        part(w + 0.5, 0.25, 5.5, '#f4edff', -17, y + h / 2, -0.5)
       })
-      ;[-1.45, 1.45].forEach((o) => pane(0.55, 1.5, 9.4 + o, 1.9, 1.05))
-      door(1, 2.1, 9.4, 1.45, 1.05)
-      part(5.6, 0.8, 4, trim, 9.4, 4, 0)
-      part(6.1, 0.18, 4.4, '#cdb8f3', 9.4, 4.49, 0)
-      const tri = new T.Shape()
-      tri.moveTo(-3, 0)
-      tri.lineTo(3, 0)
-      tri.lineTo(0, 1.4)
-      const ped = new T.ExtrudeGeometry(tri, { depth: 4, bevelEnabled: false })
-      ped.translate(0, 0, -2)
-      shape(ped, trim, 9.4, 4.58, 0)
-      shape(new T.CylinderGeometry(0.34, 0.34, 0.1, 24), '#ff7a66', 9.4, 5.1, 2.04).rotation.x = Math.PI / 2
-      sign('YOUR NGO', 3.6, 0.6, 9.4, 4, 2.15, '#f8f4ff')
+      part(0.2, 3, 0.2, '#ff7a66', -17, 16.4, -0.5)
+      part(2.4, 2.2, 0.2, '#f4edff', -17, 1.5, 2.1)
+      sign('YOUR COMPANY', 7.4, 1.3, -17, 4.4, 2.4, '#f8f4ff')
 
-      // phone camera stops: [scroll, x, y, z, distance]
-      const mid = (from, to) => 0.19 + ((from + to) / 2 / parts.length) * 0.58
-      const stops = [
-        [0, 0, 3, 0, 55],
-        [mid(0, officeAt), 0, 3.5, 0, 33],
-        [mid(officeAt, schoolAt), 0, 9, -6, 34],
-        [mid(schoolAt, ngoAt), -9.4, 4.2, 0, 27],
-        [mid(ngoAt, parts.length), 9.4, 3, 0, 27],
-        [1, 0, 5, -2, 68],
-      ]
+      // A school or organisation
+      group = 2
+      part(12, 0.4, 8, '#4d3080', 17, 0.2, 0)
+      part(10, 4.4, 4.6, '#d9c8f5', 17, 2.6, -0.8)
+      for (let i = 0; i < 5; i++) part(0.5, 4.2, 0.5, '#f8f4ff', 12.6 + i * 2.2, 2.5, 2.3)
+      part(11, 0.5, 6, '#ff7a66', 17, 4.95, -0.1)
+      part(8, 0.6, 4.5, '#ff7a66', 17, 5.5, -0.4)
+      part(5, 0.6, 3, '#ff7a66', 17, 6.1, -0.7)
+      const rooms = [-3.3, -1.1, 1.1, 3.3].map(
+        (dx) => part(1.3, 1.8, 0.2, '#3f1f75', 17 + dx, 2.4, 1.6, glow).material
+      )
+      part(0.15, 4, 0.15, '#f8f4ff', 17, 8.4, -0.7)
+      part(1.6, 0.9, 0.1, '#ff7a66', 17.85, 9.9, -0.7)
+      sign('YOUR SCHOOL', 7, 1.2, 17, 4.9, 3, '#f8f4ff')
+      group = 0
 
       const lamp = new T.PointLight('#ffc56b', 0, 22)
       lamp.position.set(0, 3, 6)
@@ -370,8 +294,11 @@ export default function BuildScene() {
           t.side.emissiveIntensity = cl((cur - 0.45 - t.s * 0.6) * 4) * 0.9
         })
 
+        const totals = [0, 0, 0]
+        parts.forEach((p) => totals[p.group]++)
         parts.forEach((p) => {
-          const u = 1 - ease(cl((cur - 0.12 - (p.n / parts.length) * 0.58) / 0.14))
+          const start = [0.06, 0.36, 0.6][p.group]
+          const u = 1 - ease(cl((cur - start - (p.n / totals[p.group]) * 0.14) / 0.06))
           p.m.visible = u < 0.999
           p.m.position.set(
             p.x + u * (rnd(p.n) - 0.5) * 22,
@@ -381,37 +308,52 @@ export default function BuildScene() {
           p.m.rotation.y = u * (rnd(p.n + 2) - 0.5) * 5
         })
 
-        const lit = cl((cur - 0.8) * 7)
+        const lit = cl((cur - 0.27) * 10)
+        const officeLit = cl((cur - 0.54) * 10)
+        const schoolLit = cl((cur - 0.77) * 10)
         w1.material.emissiveIntensity = w2.material.emissiveIntensity = lit * 0.85
-        lamp.intensity = lit * 1.6
-        lights.forEach((m) => (m.material.emissiveIntensity = lit * 0.8))
+        offices.forEach((m) => (m.emissiveIntensity = officeLit * 0.9))
+        rooms.forEach((m) => (m.emissiveIntensity = schoolLit * 0.85))
         open.visible = lit > 0.3
 
-        const e = cur * cur * (3 - 2 * cur)
-        if (cam.aspect < 1) {
-          // phones: visit each building as it goes up, then pull back
-          let i = 1
-          while (i < stops.length - 1 && cur > stops[i][0]) i++
-          const from = stops[i - 1]
-          const to = stops[i]
-          const t = cl((cur - from[0]) / (to[0] - from[0]))
-          const m = t * t * (3 - 2 * t)
-          const [x, y, z, d] = [1, 2, 3, 4].map((j) => from[j] + (to[j] - from[j]) * m)
-          const a = -0.5 * (1 - e)
-          cam.position.set(x + Math.sin(a) * d, y + 6 + 16 * (1 - e), z + Math.cos(a) * d)
-          cam.lookAt(x, y, z)
-          S.fog.near = d + 15
-          S.fog.far = d + 70
-        } else {
-          const a = -0.8 + e * 0.88
-          const d = 50 - 25 * e
-          cam.position.set(Math.sin(a) * d, 28 - 22 * e, Math.cos(a) * d)
-          cam.lookAt(0, 2 + 1.2 * e, 0)
-          S.fog.near = 45
-          S.fog.far = 100
-        }
+        // Camera stops: progress, target x, target y, distance, height, angle
+        const KEYS = [
+          [0, 0, 2, 50, 26, -0.9],
+          [0.26, 0, 3, 21, 6, -0.2],
+          [0.34, 0, 3, 21, 6, -0.05],
+          [0.5, -17, 7, 32, 8, 0.2],
+          [0.59, -17, 7, 32, 8, 0.1],
+          [0.74, 17, 4, 24, 7, -0.2],
+          [0.83, 17, 4, 24, 7, -0.05],
+          [1, 0, 5, 54, 16, 0],
+        ]
+        const next = Math.max(1, KEYS.findIndex((key) => key[0] >= cur))
+        const from = KEYS[next - 1]
+        const to = KEYS[next]
+        const m = cl((cur - from[0]) / (to[0] - from[0]))
+        const e = m * m * (3 - 2 * m)
+        const at = (i) => from[i] + (to[i] - from[i]) * e
+        const k = cam.aspect < 1 ? Math.min(2.05, Math.max(1.5, 0.85 / cam.aspect)) : 1
+        const x = at(1)
+        const d = at(3) * k
+        cam.position.set(x + Math.sin(at(5)) * d, at(2) + at(4) * k, Math.cos(at(5)) * d)
+        cam.lookAt(x, at(2), 0)
+        S.fog.near = Math.max(45, d * 0.9)
+        S.fog.far = S.fog.near + 60 * k
+        lamp.position.x = x
+        lamp.intensity = 1.2 * (cur < 0.42 ? lit : cur < 0.66 ? officeLit : schoolLit)
 
-        cap.style.opacity = cl((cur - 0.85) * 7)
+        const CAPTIONS = [
+          [0.14, 0.38, 'Online stores for your shop'],
+          [0.42, 0.63, 'Websites and systems for your company'],
+          [0.67, 0.86, 'Websites for schools and organisations'],
+          [0.9, 2, 'Whatever you do, we can build it.'],
+        ]
+        const shown = CAPTIONS.find(([a, b]) => cur >= a && cur <= b)
+        if (shown && cap.textContent !== shown[2]) cap.textContent = shown[2]
+        // Fade the caption out once the visitor scrolls past the pinned scene
+        const past = cl((-r.top - (r.height - canvas.clientHeight)) / (canvas.clientHeight * 0.18))
+        cap.style.opacity = shown ? 1 - past : 0
         R.render(S, cam)
       }
 
@@ -443,10 +385,10 @@ export default function BuildScene() {
           id="gl"
           ref={canvasRef}
           role="img"
-          aria-label="A shop, office tower, school and organisation building are built as you scroll"
+          aria-label="A city where a shop, a company building and a school are built as you scroll"
         />
         <div className="cap" ref={capRef}>
-          We can build yours.
+          Whatever you do, we can build it.
         </div>
       </div>
     </section>

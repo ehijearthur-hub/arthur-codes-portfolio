@@ -15,7 +15,7 @@ const PROJECTS = [
   {
     domain: 'yoursalon.com',
     name: 'Chula Essence',
-    tag: 'Team project in progress · Hair business',
+    tag: 'Team project · Hair business',
     includes: ['Wig shop', 'Service booking', 'Testimonials'],
     tech: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
     title: 'A hair business website',
@@ -92,6 +92,12 @@ export default function Services() {
       ))}
       <h3>More ways we can help</h3>
       <ul className="build">
+        <li>
+          Company systems<span>Dashboards and tools, built and managed for your team</span>
+        </li>
+        <li>
+          Any kind of website<span>Schools, churches, portfolios, organisations and more</span>
+        </li>
         <li>
           Mobile apps<span>Put your business on your customers’ phones</span>
         </li>
