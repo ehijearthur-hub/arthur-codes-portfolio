@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
+import Chrome from './Chrome'
 
 const words = 'Whatever you do, we can build it.'.split(' ')
 const groups = [
-  ['Shops', 'Online stores and booking, so customers can order or reserve at any time.'],
-  ['Companies', 'Websites and management systems for your staff, records and operations.'],
-  ['Schools and organisations', 'Websites that keep students, members and the public informed.'],
+  ['Shops', 'Online stores and booking, so customers can order or reserve at any time.', 'knot'],
+  ['Companies', 'Websites and management systems for your staff, records and operations.', 'rings'],
+  ['Schools and organisations', 'Websites that keep students, members and the public informed.', 'swirl'],
 ]
 
 export default function Statement() {
@@ -24,9 +25,12 @@ export default function Statement() {
       <h2 className="big-line" ref={ref}>
         {words.map((w, i) => <span key={i}>{w} </span>)}
       </h2>
-      {groups.map(([title, text], i) => (
+      {groups.map(([title, text, shape], i) => (
         <details key={title} name="who" open={i === 0}>
-          <summary>{title}</summary>
+          <summary>
+            {title}
+            <Chrome shape={shape} />
+          </summary>
           <p>{text}</p>
         </details>
       ))}

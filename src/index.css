@@ -636,3 +636,14 @@ nav.away { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .lights i { animation: none; }
 }
+
+/* Chrome shape on the active service row */
+.statement details { position: relative; }
+.statement summary { padding-right: 104px; position: relative; }
+.statement summary::after { position: absolute; right: 0; }
+.chrome { position: absolute; right: 48px; top: 6px; width: 74px; height: 74px; pointer-events: none; opacity: 0; scale: 0.5; transition: opacity 0.35s, scale 0.35s; animation: turn 7s linear infinite paused; filter: drop-shadow(0 8px 14px rgba(166, 107, 255, 0.35)); }
+.statement details:hover .chrome, .statement details:focus-within .chrome { opacity: 1; scale: 1; animation-play-state: running; }
+@media (hover: none) { .statement details[open] .chrome { opacity: 1; scale: 1; animation-play-state: running; } }
+@media (max-width: 500px) { .statement summary { padding-right: 84px; } .chrome { width: 52px; height: 52px; right: 40px; top: 10px; } }
+@media (prefers-reduced-motion: reduce) { .chrome { animation: none; } }
+@keyframes turn { to { rotate: 360deg; } }
