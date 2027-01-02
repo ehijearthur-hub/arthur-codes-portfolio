@@ -583,3 +583,38 @@ nav.away { visibility: hidden; }
 .form button { font: inherit; font-weight: 600; cursor: pointer; justify-self: start; }
 .cursor { position: fixed; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 100; opacity: 0; transition: width 0.2s, height 0.2s, left 0.2s, top 0.2s; }
 .cursor.grow { left: -18px; top: -18px; width: 36px; height: 36px; }
+
+/* Interactions */
+.reveal { opacity: 0; translate: 0 34px; transition: opacity 0.7s, translate 0.7s, transform 0.25s, scale 0.3s, box-shadow 0.3s, border-color 0.3s; }
+.reveal.in { opacity: 1; translate: 0 0; }
+.card, .build li { position: relative; }
+.card::after, .build li::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(166, 107, 255, 0.28), transparent 70%); }
+.card:hover::after, .build li:hover::before, .build li:focus-visible::before { opacity: 1; }
+.card:hover { border-color: #a66bff; }
+.frame .shot { transform-origin: top center; transition: transform 0.8s ease; }
+.card:hover .shot { transform: scale(1.09); }
+.about .me:hover { scale: 1.04; box-shadow: 0 0 55px rgba(255, 122, 102, 0.55); }
+.build li { cursor: pointer; padding: 18px 40px 18px 14px; border-radius: 16px; }
+.build li::after { content: '→'; position: absolute; right: 14px; top: 18px; color: var(--rose); opacity: 0.4; transition: opacity 0.25s, translate 0.25s; }
+.build li:hover::after, .build li:focus-visible::after { opacity: 1; translate: 5px 0; }
+.btn { transition: transform 0.2s, background-color 0.25s, color 0.25s, box-shadow 0.25s; }
+.btn:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(166, 107, 255, 0.35); background: var(--ink); color: var(--bg); }
+.btn.main:hover { background: #a66bff; border-color: #a66bff; color: #fff; }
+.btn:active, .card:active, .build li:active { scale: 0.98; }
+.cursor.view { left: -32px; top: -32px; width: 64px; height: 64px; background: #ff7a66; mix-blend-mode: normal; display: grid; place-items: center; }
+.cursor.view::after { content: 'View'; color: #1d0b36; font-size: 14px; font-weight: 800; }
+@media (hover: none) {
+  .card.in .shot { transform: scale(1.06); transition-duration: 2s; }
+}
+
+/* Cartoon to photo */
+.about .me { padding: 0; overflow: hidden; background: none; cursor: pointer; display: grid; align-self: center; }
+.me img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.6s, scale 0.8s; }
+.me .photo { opacity: 0; }
+.me.real .photo, .me:focus-visible .photo { opacity: 1; }
+@media (hover: hover) { .me:hover .photo { opacity: 1; } .me:hover img { scale: 1.05; } }
+
+/* Circle reveal: the two pictures never blend */
+.me .photo { opacity: 1; clip-path: circle(0% at var(--mx, 50%) var(--my, 30%)); transition: clip-path 0.7s ease, scale 0.8s; }
+.me.real .photo, .me:focus-visible .photo { clip-path: circle(150% at var(--mx, 50%) var(--my, 30%)); }
+@media (hover: hover) { .me:hover .photo { clip-path: circle(150% at var(--mx, 50%) var(--my, 30%)); } }

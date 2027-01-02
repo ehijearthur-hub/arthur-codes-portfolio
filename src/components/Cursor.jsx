@@ -8,6 +8,7 @@ export default function Cursor() {
       const dot = ref.current
       dot.style.opacity = 1
       dot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`
+      dot.classList.toggle('view', !!e.target.closest('.frame'))
       dot.classList.toggle('grow', !!e.target.closest('a, button, summary'))
     }
     window.addEventListener('pointermove', move)

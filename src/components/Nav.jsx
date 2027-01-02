@@ -25,7 +25,7 @@ export default function Nav() {
           {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
         </div>
         <a className="nav-me" href="#about" aria-label="About Arthur">
-          <img src="/arthur-avatar.jpg" alt="" width="34" height="34" />
+          <img src="/arthur-cartoon-avatar.jpg" alt="" width="34" height="34" />
         </a>
       </nav>
       {scrolled && (

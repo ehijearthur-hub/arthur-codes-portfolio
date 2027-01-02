@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import setupEffects from './effects'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Statement from './components/Statement'
@@ -7,6 +9,7 @@ import About from './components/About'
 import Contact from './components/Contact'
 
 export default function App() {
+  useEffect(() => setupEffects(), [])
   return (
     <>
       <Cursor />
