@@ -15,7 +15,7 @@ const PROJECTS = [
   {
     domain: 'yoursalon.com',
     name: 'Chula Essence',
-    tag: 'Team project · Hair business',
+    tag: 'Team project in progress · Hair business',
     includes: ['Wig shop', 'Service booking', 'Testimonials'],
     tech: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
     title: 'A hair business website',
@@ -43,7 +43,7 @@ const PROJECTS = [
 export default function Services() {
   return (
     <section id="build">
-      <h2>We can build this for you</h2>
+      <h2>We can build <em>this</em> for you</h2>
       {PROJECTS.map((project, index) => (
         <article className="card" key={project.name}>
           <a

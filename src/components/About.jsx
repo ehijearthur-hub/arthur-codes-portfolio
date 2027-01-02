@@ -3,7 +3,7 @@ export default function About() {
     <section id="about" className="about">
       <img className="me" src="/arthur.jpg" alt="Arthur" width="900" height="1200" loading="lazy" />
       <div>
-      <h2>Who you’ll work with</h2>
+      <h2>Who you’ll <em>work</em> with</h2>
       <p>
         I’m Arthur, a software developer. I build websites, web apps and mobile apps for
         businesses, and I offer website tutoring and counselling to help you learn and make the

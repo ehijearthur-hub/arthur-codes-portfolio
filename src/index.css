@@ -540,7 +540,7 @@ header::before {
   background:
     radial-gradient(45% 45% at 70% 60%, rgba(255, 122, 102, 0.55), transparent 70%),
     radial-gradient(55% 60% at 32% 35%, rgba(154, 92, 240, 0.65), transparent 70%);
-  animation: drift 6s ease-in-out infinite alternate;
+  animation: drift 9s ease-in-out infinite alternate;
 }
 header::after {
   left: calc(50% - 50vw);
@@ -555,3 +555,31 @@ header::after {
 @media (prefers-reduced-motion: reduce) {
   header::before { animation: none; }
 }
+
+/* Arthur Solutions theme */
+:root, :root[data-theme] { color-scheme: dark; --bg: #07050b; --ink: #f4ede4; --soft: #b9b0c9; --card: #110d1a; --line: #2a2238; --rose: #ff7a66; }
+body { background: var(--bg); color: var(--ink); font-family: Urbanist, system-ui, sans-serif; font-size: 17px; }
+h1, h2, h3 { font-family: Urbanist, system-ui, sans-serif; font-weight: 600; }
+h1 em, h2 em { font-family: 'Instrument Serif', serif; font-weight: 400; color: #c4a2ff; }
+header::before, header::after { display: none; }
+.hero { display: grid; gap: 8px; align-items: center; padding-top: 32px; }
+.liquid { width: min(100%, 420px); aspect-ratio: 1; justify-self: center; }
+@media (min-width: 900px) { .hero { grid-template-columns: 1.15fr 1fr; min-height: 85vh; } }
+.big-line { font-size: clamp(40px, 8vw, 84px); line-height: 1.08; }
+.big-line span { opacity: 0.16; transition: opacity 0.35s; }
+.big-line span.lit { opacity: 1; }
+.statement details { border-top: 1px solid var(--line); padding: 4px 14px; }
+.statement summary { cursor: pointer; font-size: clamp(22px, 4vw, 32px); padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.statement summary::after { content: '+'; color: var(--rose); }
+.statement details[open] summary::after { content: '−'; }
+.statement details[open], .statement details:hover { background: linear-gradient(90deg, rgba(154, 92, 240, 0.16), transparent); }
+nav.away { visibility: hidden; }
+.fab { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 40; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(22, 14, 36, 0.75); backdrop-filter: blur(12px); color: var(--ink); font-size: 20px; cursor: pointer; pointer-events: auto; }
+.menu { position: fixed; top: 76px; right: 16px; z-index: 40; display: grid; min-width: 200px; padding: 10px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); pointer-events: auto; }
+.menu a { padding: 10px 14px; text-decoration: none; }
+.form { display: grid; gap: 16px; max-width: 520px; margin-bottom: 28px; }
+.form label { display: grid; gap: 6px; font-size: 14px; color: var(--soft); }
+.form input, .form select, .form textarea { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.form button { font: inherit; font-weight: 600; cursor: pointer; justify-self: start; }
+.cursor { position: fixed; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 100; opacity: 0; transition: width 0.2s, height 0.2s, left 0.2s, top 0.2s; }
+.cursor.grow { left: -18px; top: -18px; width: 36px; height: 36px; }

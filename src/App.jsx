@@ -1,6 +1,7 @@
 import Nav from './components/Nav'
 import Hero from './components/Hero'
-import BuildScene from './components/BuildScene'
+import Statement from './components/Statement'
+import Cursor from './components/Cursor'
 import Services from './components/Services'
 import About from './components/About'
 import Contact from './components/Contact'
@@ -8,18 +9,17 @@ import Contact from './components/Contact'
 export default function App() {
   return (
     <>
+      <Cursor />
       <div className="nav-shell">
         <Nav />
       </div>
       <div className="wrap">
         <Hero />
-      </div>
-      <BuildScene />
-      <div className="wrap">
+        <Statement />
         <Services />
         <About />
         <Contact />
-        <footer>© 2026 Arthur Codes</footer>
+        <footer>© 2027 Arthur Solutions</footer>
       </div>
     </>
   )
