@@ -15,7 +15,7 @@ const PROJECTS = [
   {
     domain: 'yoursalon.com',
     name: 'Chula Essence',
-    tag: 'Team project in progress · Hair business',
+    tag: 'Team project · Hair business',
     includes: ['Wig shop', 'Service booking', 'Testimonials'],
     tech: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
     title: 'A hair business website',
