@@ -618,3 +618,21 @@ nav.away { visibility: hidden; }
 .me .photo { opacity: 1; clip-path: circle(0% at var(--mx, 50%) var(--my, 30%)); transition: clip-path 0.7s ease, scale 0.8s; }
 .me.real .photo, .me:focus-visible .photo { clip-path: circle(150% at var(--mx, 50%) var(--my, 30%)); }
 @media (hover: hover) { .me:hover .photo { clip-path: circle(150% at var(--mx, 50%) var(--my, 30%)); } }
+
+/* Curved light panels behind the opening */
+.panels { position: absolute; z-index: -1; top: -110px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.panels svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panels path { stroke: rgba(230, 216, 255, 0.22); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lights { position: absolute; inset: 0; translate: calc(var(--lean, 0) * 16vw) 0; transition: translate 0.8s ease-out; }
+.lights i { position: absolute; top: 8%; width: 55%; height: 80%; border-radius: 50%; }
+.lights .violet { left: 8%; background: radial-gradient(closest-side, rgba(166, 107, 255, 0.85), transparent); animation: glide 9s ease-in-out infinite alternate; }
+.lights .coral { right: 6%; background: radial-gradient(closest-side, rgba(255, 122, 102, 0.7), transparent); animation: glide 12s ease-in-out -4s infinite alternate-reverse; }
+@keyframes glide { from { transform: translateX(-22%); } to { transform: translateX(38%); } }
+@media (max-width: 700px) {
+  .panels { opacity: 0.6; }
+  .panels path:nth-child(even) { display: none; }
+  .lights i { width: 85%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lights i { animation: none; }
+}
